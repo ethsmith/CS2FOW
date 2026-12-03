@@ -4,41 +4,49 @@ ValveResourceFormat CLI redistribution inventory
 Upstream release
 ----------------
 
-ValveResourceFormat / Source2Viewer-CLI 19.2.6339, tag 19.2, commit
-c72208352f5bf62f1482447ed166c548f303f8fa.
+ValveResourceFormat / Source2Viewer-CLI 21.2.7894, tag 21.2, commit
+b995fe6e71df4738b40a9b4e908f98195601400e.
+
+21.2 replaced 19.2 because 19.2 cannot read map resources recompiled for CS2
+1.42 (unknown KV3 type 26 in de_cbble and de_inferno). The upstream notices
+file shipped inside both 21.2 CLI archives is reproduced verbatim as
+ValveResourceFormat-21.2.THIRD-PARTY-NOTICES and is the authoritative list of
+third-party material in the redistributed 21.2 binaries.
 
 Official release assets used by CS2FOW:
 
 - cli-windows-x64.zip
-  SHA-256 53e7e8dac1ddd876078346de709c8dbe613a967e94cd0c969aa34c61ec07680d
+  SHA-256 baf2c34a5d6a7b8424a9f67444823871bdf585f3a3be8d1bd1c2e92974da41ba
 - cli-linux-x64.zip
-  SHA-256 30d86dfd72bf35c8a38015c81bd92f0b04b1f49304e73a5d734c875803b2685b
+  SHA-256 e097d2d69854fa28d2ae7bd3698de23fc922f64a89037abedb3ed8b34527f8ba
 
 The Windows package redistributes these upstream asset files:
 
 - Source2Viewer-CLI.exe
-- TinyEXRNative.dll
-- blake3_dotnet.dll
 - libSkiaSharp.dll
 - spirv-cross.dll
 
 The Linux package redistributes these upstream asset files:
 
 - Source2Viewer-CLI
-- libblake3_dotnet.so
 - libSkiaSharp.so
-- libspirv-cross.so
 
-The upstream libTinyEXRNative.so is deliberately removed from the Linux
-package. Source2Viewer-CLI is a self-contained .NET 10.0.8 single-file
-application; its embedded runtime is covered by dotnet-10.0.8.LICENSE and
-dotnet-10.0.8.THIRD-PARTY-NOTICES.
+The upstream 21.2 libspirv-cross.so is deliberately removed from the Linux
+package: it requires GLIBC_2.32 and GLIBCXX_3.4.29, newer than Steam Runtime 3,
+and physics GLB export never loads it (bakes are byte-identical without it).
+The upstream THIRD_PARTY_NOTICES.txt asset is redistributed under licenses/
+as ValveResourceFormat-21.2.THIRD-PARTY-NOTICES rather than next to the CLI.
+Source2Viewer-CLI is a self-contained .NET single-file application; its
+embedded runtime is covered by the dotnet LICENSE and THIRD-PARTY-NOTICES
+files below.
 
 Restored CLI package graph
 --------------------------
 
-This is the complete NuGet graph restored from the 19.2 source for win-x64.
-Packages that share one upstream project share its license file below.
+This NuGet graph was restored from the 19.2 source for win-x64 and has not
+been re-restored for 21.2; the license texts below are kept for it. For 21.2,
+see ValveResourceFormat-21.2.THIRD-PARTY-NOTICES. Packages that share one
+upstream project share its license file below.
 
 - Blake3 2.0.0: Blake3.LICENSE
 - ConsoleAppFramework 5.7.13: ConsoleAppFramework.LICENSE

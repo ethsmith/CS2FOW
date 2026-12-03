@@ -222,8 +222,9 @@ void plugin::hook_check_transmit(CCheckTransmitInfo **infos, int count, CBitVec<
 		{
 			continue;
 		}
-		// The SDK keeps its old name; current CS2 uses this as the explicit don't-transmit list.
-		CBitVec<MAX_EDICTS> *const dont_transmit = info->m_pTransmitAlways;
+		// The explicit don't-transmit list is the second pointer. The old hl2sdk named it m_pTransmitAlways; s2sdk names
+		// it m_pNonTransmitEntity and gives m_pTransmitAlways to a later, HLTV-only list that is null for players.
+		CBitVec<MAX_EDICTS> *const dont_transmit = info->m_pNonTransmitEntity;
 		if (info->m_pTransmitEntity == nullptr || dont_transmit == nullptr)
 		{
 			continue;

@@ -22,3 +22,5 @@
 *.pdb
 *.ilk
 *.pyc
+/.[Ii]dea
+/build-dev/

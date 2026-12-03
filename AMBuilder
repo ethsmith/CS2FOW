@@ -81,7 +81,7 @@ configure(plugin.compiler, True)
 plugin.compiler.cxxincludes += [
   os.path.join(root, 'src', 'plugin'),
   os.path.join(config.mms_root, 'core'),
-  os.path.join(config.mms_root, 'core', 'sourcehook'),
+  os.path.join(config.mms_root, 'third_party', 'khook', 'include'),
   os.path.join(sdk['path'], 'public', 'entity2'),
 ]
 for manifest in config.sdk_manifests:
@@ -109,7 +109,7 @@ plugin.sources += [
   os.path.join(root, 'src', 'plugin', 'transmit.cpp'),
   os.path.join(root, 'src', 'plugin', 'updater.cpp'),
   os.path.join(root, 'src', 'plugin', 'visibility_worker.cpp'),
-  os.path.join(sdk['path'], 'tier1', 'convar.cpp'),
+  os.path.join(sdk['path'], 'tier0_perproject', 'convar.cpp'),
   os.path.join(sdk['path'], 'public', 'tier0', 'memoverride.cpp'),
 ]
 if plugin.compiler.behavior == 'msvc':

@@ -58,7 +58,6 @@ private:
 		std::string version, std::string expected_digest,
 		std::uint32_t expected_size);
 
-	CSteamGameServerAPIContext steam_context_;
 	ISteamHTTP *http_ {};
 	CCallResult<updater_service, HTTPRequestCompleted_t> call_result_;
 	HTTPRequestHandle request_ {INVALID_HTTPREQUEST_HANDLE};

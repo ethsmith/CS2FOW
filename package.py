@@ -33,7 +33,7 @@ VRF_LICENSE_NAMES = (
   "SharpGLTF.LICENSE", "SkiaSharp.LICENSE", "SkiaSharp.THIRD-PARTY-NOTICES",
   "SPIRV-Cross.LICENSE", "TinyBCSharp.LICENSE", "TinyEXR.LICENSE",
   "TinyEXR.NET.LICENSE", "TinyEXR.NOTICE", "ValveKeyValue.LICENSE",
-  "ValvePak.LICENSE", "ValveResourceFormat.LICENSE", "Vortice.LICENSE",
+  "ValvePak.LICENSE", "ValveResourceFormat.LICENSE", "ValveResourceFormat-21.2.THIRD-PARTY-NOTICES", "Vortice.LICENSE",
   "zlib.LICENSE", "zstd.LICENSE", "ZstdSharp.LICENSE",
 )
 LICENSE_FILES = {
@@ -44,8 +44,8 @@ LICENSE_FILES = {
   ROOT / "third_party" / "vrf_licenses" / name: name for name in VRF_LICENSE_NAMES
 }
 VRF_FILES = {
-  "win64": {"Source2Viewer-CLI.exe", "TinyEXRNative.dll", "blake3_dotnet.dll", "libSkiaSharp.dll", "spirv-cross.dll"},
-  "linux64": {"Source2Viewer-CLI", "libblake3_dotnet.so", "libSkiaSharp.so", "libspirv-cross.so"},
+  "win64": {"Source2Viewer-CLI.exe", "libSkiaSharp.dll", "spirv-cross.dll"},
+  "linux64": {"Source2Viewer-CLI", "libSkiaSharp.so"},
 }
 
 

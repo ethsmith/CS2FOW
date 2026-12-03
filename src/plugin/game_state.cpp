@@ -6,7 +6,7 @@
 
 #include <inetchannelinfo.h>
 #include <mathlib/transform.h>
-#include <tier1/utlvector.h>
+#include <tier0/utlvector.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -188,6 +188,16 @@ void plugin::collect_smoke_entities(CGameEntitySystem *system,
 			}
 		}
 	}
+}
+
+// Without the hegrenade_detonate listener, an HE gap through smoke would go unseen and keep hiding players the client
+// can already see through it, so smoke occlusion fails open until the listener is attached (or HE clearing is off).
+bool plugin::smoke_occlusion_ready() const
+{
+	const runtime_configuration &configuration = settings::current();
+	const bool he_clearing_ready = he_event_available_
+		|| configuration.he_clear_radius_units <= 0.0f || configuration.he_clear_seconds <= 0.0f;
+	return compatibility_.smoke_available() && he_clearing_ready;
 }
 
 bool plugin::capture_smokes(const std::array<CEntityInstance *, k_max_smoke_volumes> &entities, size_t count,
@@ -390,7 +400,7 @@ bool plugin::capture(visibility_snapshot &value, float game_time)
 	value.filter_teammates = visibility_teammate_filter_enabled(
 		settings::current().filter_teammates, teammates_are_enemies());
 	value.smoke_enabled = settings::current().smoke_occlusion;
-	value.smoke_available = compatibility_.smoke_available();
+	value.smoke_available = smoke_occlusion_ready();
 	if (value.smoke_enabled && value.smoke_available)
 	{
 		std::array<CEntityInstance *, k_max_smoke_volumes> smoke_entities {};

@@ -2,8 +2,10 @@
 
 #include "plugin.h"
 
-#include <eiface.h>
-#include <tier1/convar.h>
+#include <engine2/isource2server.h>
+#include <engine2/ivengineserver2.h>
+#include <interfaces/interfaces.h>
+#include <tier0/convar.h>
 
 #include <chrono>
 

@@ -24,7 +24,7 @@ part of the CS2FOW license grant. See their upstream license files.
 The CheckTransmit integration pattern is adapted from CS2KZ and CS2Fixes.
 Their source and license files are retained in the workspace references.
 
-ValveResourceFormat / Source 2 Viewer CLI release 19.2 (build 19.2.6339) is invoked as a separate
+ValveResourceFormat / Source 2 Viewer CLI release 21.2 (build 21.2.7894) is invoked as a separate
 offline tool and redistributed in the Windows and Linux core packages. Its
 exact release assets, NuGet graph, native files, versions, and verbatim
 licenses/notices are recorded under licenses/ in those packages and under

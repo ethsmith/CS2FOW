@@ -15,5 +15,6 @@ automatic-update packages.
 `161cb3fc4170fa7a3eca9e582cebd27cc4d1fe29`, used to verify update SHA-256
 digests.
 
-`vrf_licenses/` records the exact ValveResourceFormat 19.2 release files,
-restored package graph, and redistribution notices copied into core packages.
+`vrf_licenses/` records the exact ValveResourceFormat 21.2 release files, the
+upstream 21.2 notices, the package graph restored for 19.2, and the
+redistribution notices copied into core packages.

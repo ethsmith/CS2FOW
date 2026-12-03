@@ -92,8 +92,8 @@ class PackageTests(unittest.TestCase):
         self.assertIn("miniz.LICENSE", package.LICENSE_FILES.values())
         self.assertIn("picosha2.LICENSE", package.LICENSE_FILES.values())
         self.assertTrue(all(path.is_file() for path in package.LICENSE_FILES))
-        self.assertEqual(len(package.VRF_FILES["win64"]), 5)
-        self.assertEqual(len(package.VRF_FILES["linux64"]), 4)
+        self.assertEqual(len(package.VRF_FILES["win64"]), 3)
+        self.assertEqual(len(package.VRF_FILES["linux64"]), 2)
 
     def test_build_inputs_are_pinned_and_ci_uses_shared_scripts(self):
         manifest = json.loads((package.ROOT / "build-dependencies.json").read_text(encoding="utf-8"))

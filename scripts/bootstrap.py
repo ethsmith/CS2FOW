@@ -49,10 +49,13 @@ def checkout(name: str, spec: dict[str, str]) -> Path:
         cwd=Path(tempfile.gettempdir()))
   remote = subprocess.run(
     ["git", "-C", str(target), "remote", "get-url", "origin"],
-    capture_output=True,
+    capture_output=True, text=True,
   )
   if remote.returncode != 0:
     git(target, "remote", "add", "origin", spec["url"])
+  elif remote.stdout.strip() != spec["url"]:
+    # The dependency moved (e.g. the CS2 SDK went from hl2sdk to s2sdk).
+    git(target, "remote", "set-url", "origin", spec["url"])
   git(target, "fetch", "--depth", "1", "origin", spec["commit"])
   git(target, "checkout", "--detach", "--force", "FETCH_HEAD")
   detected = subprocess.check_output(
@@ -116,7 +119,9 @@ def main() -> None:
   manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
   DEPENDENCIES.mkdir(parents=True, exist_ok=True)
   checkout("ambuild", manifest["ambuild"])
-  checkout("metamod-source", manifest["metamod"])
+  metamod = checkout("metamod-source", manifest["metamod"])
+  # Plugins include Metamod's KHook header; take it at the commit Metamod pins.
+  git(metamod, "submodule", "update", "--init", "--depth", "1", "third_party/khook")
   checkout("hl2sdk-manifests", manifest["hl2sdk_manifests"])
   checkout("hl2sdk-cs2", manifest["hl2sdk"])
   install_vrf(manifest, args.platform)

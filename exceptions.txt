@@ -1,0 +1,90 @@
+---------------
+Parent file: /tmp/de_cbble.vpk
+File: maps/de_cbble/world_physics.vmdl_c
+Exception: ValveResourceFormat.Utils.UnexpectedMagicException: Unknown KVType for variable 'datatype': 26 (0x1A)
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1011
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 958
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBuffer(Int32 version, BinaryReader reader) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 652
+   at ValveResourceFormat.Blocks.ResourceEditInfo2.Read(BinaryReader reader) in /_/ValveResourceFormat/Resource/Blocks/ResourceEditInfo2.cs:line 58
+   at ValveResourceFormat.Resource.Read(Stream input, Boolean verifyFileSize, Boolean leaveOpen) in /_/ValveResourceFormat/Resource/Resource.cs:line 265
+   at CLI.Decompiler.ProcessVPKEntries(String parentPath, Package package, IFileLoader fileLoader, String type, Dictionary`2 manifestData) in /_/CLI/Decompiler.cs:line 1332
+
+---------------
+Parent file: /tmp/de_cbble.vpk
+File: maps/de_cbble/world_physics.vmdl_c
+Exception: ValveResourceFormat.Utils.UnexpectedMagicException: Unknown KVType for variable 'datatype': 26 (0x1A)
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1011
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 958
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBuffer(Int32 version, BinaryReader reader) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 652
+   at ValveResourceFormat.Blocks.ResourceEditInfo2.Read(BinaryReader reader) in /_/ValveResourceFormat/Resource/Blocks/ResourceEditInfo2.cs:line 58
+   at ValveResourceFormat.Resource.Read(Stream input, Boolean verifyFileSize, Boolean leaveOpen) in /_/ValveResourceFormat/Resource/Resource.cs:line 265
+   at CLI.Decompiler.ProcessVPKEntries(String parentPath, Package package, IFileLoader fileLoader, String type, Dictionary`2 manifestData) in /_/CLI/Decompiler.cs:line 1332
+
+---------------
+Parent file: /tmp/de_inferno.vpk
+File: maps/de_inferno/world_physics.vmdl_c
+Exception: ValveResourceFormat.Utils.UnexpectedMagicException: Unknown KVType for variable 'datatype': 26 (0x1A)
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1011
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 958
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBuffer(Int32 version, BinaryReader reader) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 652
+   at ValveResourceFormat.Blocks.ResourceEditInfo2.Read(BinaryReader reader) in /_/ValveResourceFormat/Resource/Blocks/ResourceEditInfo2.cs:line 58
+   at ValveResourceFormat.Resource.Read(Stream input, Boolean verifyFileSize, Boolean leaveOpen) in /_/ValveResourceFormat/Resource/Resource.cs:line 265
+   at CLI.Decompiler.ProcessVPKEntries(String parentPath, Package package, IFileLoader fileLoader, String type, Dictionary`2 manifestData) in /_/CLI/Decompiler.cs:line 1332
+
+---------------
+Parent file: /tmp/de_inferno.vpk
+File: maps/de_inferno/world_physics.vmdl_c
+Exception: ValveResourceFormat.Utils.UnexpectedMagicException: Unknown KVType for variable 'datatype': 26 (0x1A)
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1011
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 958
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBuffer(Int32 version, BinaryReader reader) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 652
+   at ValveResourceFormat.Blocks.ResourceEditInfo2.Read(BinaryReader reader) in /_/ValveResourceFormat/Resource/Blocks/ResourceEditInfo2.cs:line 58
+   at ValveResourceFormat.Resource.Read(Stream input, Boolean verifyFileSize, Boolean leaveOpen) in /_/ValveResourceFormat/Resource/Resource.cs:line 265
+   at CLI.Decompiler.ProcessVPKEntries(String parentPath, Package package, IFileLoader fileLoader, String type, Dictionary`2 manifestData) in /_/CLI/Decompiler.cs:line 1332
+
+---------------
+Parent file: /tmp/de_cbble.vpk
+File: maps/de_cbble/world_physics.vmdl_c
+Exception: ValveResourceFormat.Utils.UnexpectedMagicException: Unknown KVType for variable 'datatype': 26 (0x1A)
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1011
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 958
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ParseBinaryKV3(Context context, KVObject parent) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 755
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadValue(Context context, KV3BinaryNodeType datatype) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 1005
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBinaryValue(Context context, KV3BinaryNodeType datatype, KVFlag flagInfo) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 760
+   at ValveResourceFormat.ResourceTypes.BinaryKV3.ReadBuffer(Int32 version, BinaryReader reader) in /_/ValveResourceFormat/Resource/ResourceTypes/BinaryKV3.cs:line 652
+   at ValveResourceFormat.Blocks.ResourceEditInfo2.Read(BinaryReader reader) in /_/ValveResourceFormat/Resource/Blocks/ResourceEditInfo2.cs:line 58
+   at ValveResourceFormat.Resource.Read(Stream input, Boolean verifyFileSize, Boolean leaveOpen) in /_/ValveResourceFormat/Resource/Resource.cs:line 265
+   at CLI.Decompiler.ProcessVPKEntries(String parentPath, Package package, IFileLoader fileLoader, String type, Dictionary`2 manifestData) in /_/CLI/Decompiler.cs:line 1332
+

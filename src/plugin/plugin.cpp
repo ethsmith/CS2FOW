@@ -8,15 +8,18 @@
 #include "runtime_health.h"
 
 #include <ISmmPlugin.h>
-#include <eiface.h>
+#include <engine2/isource2server.h>
+#include <engine2/ivengineserver2.h>
+#include <interfaces/interfaces.h>
 #include <entity2/entitysystem.h>
-#include <filesystem.h>
+#include <filesystem/ifilesystem.h>
 #include <inetchannelinfo.h>
-#include <iserver.h>
+#include <engine2/inetworkserverservice.h>
+#include <engine2/inetworkgameserver.h>
 #include <schemasystem/schemasystem.h>
-#include <tier1/convar.h>
-#include <tier1/utlstring.h>
-#include <tier1/utlvector.h>
+#include <tier0/convar.h>
+#include <tier0/utlstring.h>
+#include <tier0/utlvector.h>
 
 #include <algorithm>
 #include <array>
@@ -104,9 +107,40 @@ CON_COMMAND_F(cs2fow_entity, "List, filter, or clear actual CS2FOW transmit clea
 	g_plugin.print_entities(edict);
 }
 
-SH_DECL_HOOK3_void(IServerGameDLL, GameFrame, SH_NOATTRIB, false, bool, bool, bool);
-SH_DECL_HOOK7_void(ISource2GameEntities, CheckTransmit, SH_NOATTRIB, false, CCheckTransmitInfo **, int, CBitVec<MAX_EDICTS> &, CBitVec<MAX_EDICTS> &, const Entity2Networkable_t **, const uint16 *, int);
-SH_DECL_HOOK2(IGameEventManager2, LoadEventsFromFile, SH_NOATTRIB, false, int, const char *, bool);
+// s2sdk returns the CNetworkGameServerBase, whose first base is INetworkGameServer; its full definition needs
+// generated protobuf headers, so convert at offset 0 instead of including it.
+static INetworkGameServer *current_network_game_server()
+{
+	if (g_pNetworkServerService == nullptr) return nullptr;
+	return reinterpret_cast<INetworkGameServer *>(g_pNetworkServerService->GetIGameServer());
+}
+
+KHook::Return<void> plugin::khook_game_frame(IServerGameDLL *, bool simulating, bool first_tick, bool last_tick)
+{
+	hook_game_frame(simulating, first_tick, last_tick);
+	return {KHook::Action::Ignore};
+}
+
+KHook::Return<void> plugin::khook_check_transmit(ISource2GameEntities *, CCheckTransmitInfo **infos, int count,
+	CBitVec<MAX_EDICTS> &unionTransmitEdicts, CBitVec<MAX_EDICTS> &other, const Entity2Networkable_t **networkables,
+	const uint16 *indices, int index_count)
+{
+	hook_check_transmit(infos, count, unionTransmitEdicts, other, networkables, indices, index_count);
+	return {KHook::Action::Ignore};
+}
+
+KHook::Return<int> plugin::khook_load_events_from_file(IGameEventManager2 *manager, const char *, bool)
+{
+	hook_load_events_from_file(manager);
+	return {KHook::Action::Ignore, 0};
+}
+
+plugin::khooks::khooks(plugin *owner)
+	: game_frame {&IServerGameDLL::GameFrame, owner, nullptr, &plugin::khook_game_frame}
+	, check_transmit {&ISource2GameEntities::CheckTransmit, owner, nullptr, &plugin::khook_check_transmit}
+	, game_event_load {&IGameEventManager2::LoadEventsFromFile, owner, nullptr, &plugin::khook_load_events_from_file}
+{
+}
 
 bool plugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool late)
 {
@@ -123,17 +157,16 @@ bool plugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool l
 	GET_V_IFACE_ANY(GetServerFactory, game_entities_, ISource2GameEntities, SOURCE2GAMEENTITIES_INTERFACE_VERSION);
 	GET_V_IFACE_ANY(GetEngineFactory, g_pNetworkServerService, INetworkServerService, NETWORKSERVERSERVICE_INTERFACE_VERSION);
 	g_pCVar = cvar_;
-	game_frame_hook_id_ = SH_ADD_HOOK(IServerGameDLL, GameFrame, server_, SH_MEMBER(this, &plugin::hook_game_frame), true);
-	check_transmit_hook_id_ = SH_ADD_HOOK(ISource2GameEntities, CheckTransmit, game_entities_, SH_MEMBER(this, &plugin::hook_check_transmit), true);
-	if (game_frame_hook_id_ == 0 || check_transmit_hook_id_ == 0)
+	if (server_ == nullptr || game_entities_ == nullptr || KHook::__exported__khook == nullptr)
 	{
-		if (game_frame_hook_id_ != 0) SH_REMOVE_HOOK_ID(game_frame_hook_id_);
-		if (check_transmit_hook_id_ != 0) SH_REMOVE_HOOK_ID(check_transmit_hook_id_);
-		game_frame_hook_id_ = 0;
-		check_transmit_hook_id_ = 0;
-		if (error != nullptr && maxlen != 0) ismm->Format(error, maxlen, "Could not install required SourceHook hooks");
+		if (error != nullptr && maxlen != 0) ismm->Format(error, maxlen, "Could not install required KHook hooks");
 		return false;
 	}
+	hooks_ = new khooks(this);
+	hooks_->game_frame.Add(server_);
+	game_frame_hooked_ = true;
+	hooks_->check_transmit.Add(game_entities_);
+	check_transmit_hooked_ = true;
 	game_events_ = static_cast<IGameEventManager2 *>(ismm->VInterfaceMatch(ismm->GetEngineFactory(), k_game_event_manager_interface));
 	if (game_events_ == nullptr)
 	{
@@ -157,11 +190,10 @@ bool plugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool l
 	if (compatibility_.valid()
 		&& compatibility_.game_event_manager_vtable() != nullptr)
 	{
-		auto *vtable = static_cast<IGameEventManager2 *>(
-			compatibility_.game_event_manager_vtable());
-		game_event_load_hook_id_ = SH_ADD_DVPHOOK(IGameEventManager2,
-			LoadEventsFromFile, vtable,
-			SH_MEMBER(this, &plugin::hook_load_events_from_file), true);
+		game_event_vtable_object_ = compatibility_.game_event_manager_vtable();
+		hooks_->game_event_load.AddGlobal(
+			reinterpret_cast<IGameEventManager2 *>(&game_event_vtable_object_));
+		game_event_load_hooked_ = true;
 	}
 	if (!compatibility_.valid())
 	{
@@ -174,7 +206,7 @@ bool plugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool l
 	{
 		META_CONPRINTF("[CS2FOW] smoke occlusion unavailable; wall filtering remains active\n");
 	}
-	else if (!he_event_available_ && game_event_load_hook_id_ == 0)
+	else if (!he_event_available_ && !game_event_load_hooked_)
 	{
 		META_CONPRINTF("[CS2FOW] HE smoke clearing unavailable; ordinary smoke remains active\n");
 	}
@@ -188,26 +220,31 @@ bool plugin::Unload(char *error, size_t max_length)
 	if (game_events_ != nullptr) game_events_->RemoveListener(this);
 	game_events_ = nullptr;
 	he_event_available_ = false;
-	if (game_event_load_hook_id_ != 0) SH_REMOVE_HOOK_ID(game_event_load_hook_id_);
-	game_event_load_hook_id_ = 0;
+	if (game_event_load_hooked_)
+	{
+		hooks_->game_event_load.RemoveGlobal(
+			reinterpret_cast<IGameEventManager2 *>(&game_event_vtable_object_));
+	}
+	game_event_load_hooked_ = false;
 	automatic_baker_.stop();
 	worker_.stop();
 	updater_.unload();
 	destroy_los_debug_beams();
-	if (game_frame_hook_id_ != 0) SH_REMOVE_HOOK_ID(game_frame_hook_id_);
-	if (check_transmit_hook_id_ != 0) SH_REMOVE_HOOK_ID(check_transmit_hook_id_);
-	game_frame_hook_id_ = 0;
-	check_transmit_hook_id_ = 0;
+	if (game_frame_hooked_) hooks_->game_frame.Remove(server_);
+	if (check_transmit_hooked_) hooks_->check_transmit.Remove(game_entities_);
+	game_frame_hooked_ = false;
+	check_transmit_hooked_ = false;
+	delete hooks_;
+	hooks_ = nullptr;
 	settings::cancel_load();
 	settings::shutdown();
 	ConVar_Unregister();
 	return true;
 }
 
-int plugin::hook_load_events_from_file(const char *, bool)
+void plugin::hook_load_events_from_file(IGameEventManager2 *manager)
 {
-	game_events_ = META_IFACEPTR(IGameEventManager2);
-	RETURN_META_VALUE(MRES_IGNORED, 0);
+	game_events_ = manager;
 }
 
 void plugin::FireGameEvent(IGameEvent *event)
@@ -219,7 +256,7 @@ void plugin::FireGameEvent(IGameEvent *event)
 	const float missing = std::numeric_limits<float>::quiet_NaN();
 	const vec3 center {event->GetFloat(game_event_key("x"), missing), event->GetFloat(game_event_key("y"), missing),
 		event->GetFloat(game_event_key("z"), missing)};
-	INetworkGameServer *network_server = g_pNetworkServerService == nullptr ? nullptr : g_pNetworkServerService->GetIGameServer();
+	INetworkGameServer *network_server = current_network_game_server();
 	CGlobalVars *globals = network_server == nullptr ? nullptr : network_server->GetGlobals();
 	const float game_time = globals == nullptr ? missing : globals->curtime;
 	std::lock_guard<std::mutex> lock(transmit_state_mutex_);
@@ -505,8 +542,8 @@ void plugin::check_config() const
 	int donttransmit = 0;
 	if (!settings::donttransmit_mode(donttransmit))
 	{
-		META_CONPRINTF("[CS2FOW] review sv_enable_donttransmit: the Valve setting could not be read\n");
-		++findings;
+		// CS2 1.42 removed sv_enable_donttransmit; paired-list handling does not depend on it.
+		META_CONPRINTF("[CS2FOW] sv_enable_donttransmit is not present in this CS2 build\n");
 	}
 	else
 	{
@@ -649,7 +686,7 @@ void plugin::hook_game_frame(bool simulating, bool first_tick, bool last_tick)
 	{
 		he_event_available_ = game_events_->AddListener(this, "hegrenade_detonate", true);
 	}
-	INetworkGameServer *network_server = g_pNetworkServerService == nullptr ? nullptr : g_pNetworkServerService->GetIGameServer();
+	INetworkGameServer *network_server = current_network_game_server();
 	if (network_server == nullptr)
 	{
 		destroy_los_debug_beams(false);
@@ -913,8 +950,7 @@ void plugin::print_status() const
 		pending_map_.empty() ? (map_.empty() ? "<none>" : map_.c_str()) : pending_map_.c_str(),
 		disabled_reason_.empty() ? "" : "; ",
 		disabled_reason_.empty() ? "" : disabled_reason_.c_str());
-	const bool smoke_available = result != nullptr ? result->smoke_available
-		: compatibility_.smoke_available();
+	const bool smoke_available = (result == nullptr || result->smoke_available) && smoke_occlusion_ready();
 	const bool ffa = teammates_are_enemies();
 	const bool protection_active = disabled_reason_.empty() && configuration.enable;
 	META_CONPRINTF("[CS2FOW] Protection: walls=%s smoke=%s HE=%s teammates=%s target_ids=%s\n",
@@ -991,8 +1027,7 @@ void plugin::print_metrics() const
 	META_CONPRINTF("[CS2FOW] transmit latest=%.3fms average=%.3fms maximum=%.3fms calls=%llu\n",
 		transmit_timing.latest_ms, transmit_timing.average_ms(), transmit_timing.maximum_ms,
 		static_cast<unsigned long long>(transmit_timing.calls));
-	const bool smoke_available = result != nullptr ? result->smoke_available
-		: compatibility_.smoke_available();
+	const bool smoke_available = (result == nullptr || result->smoke_available) && smoke_occlusion_ready();
 	META_CONPRINTF("[CS2FOW] smoke enabled=%d available=%d captured=%u he_listener=%d he_active=%u\n",
 		settings::current().smoke_occlusion ? 1 : 0, smoke_available ? 1 : 0, result == nullptr ? 0u : result->smoke_count,
 		he_event_available_ ? 1 : 0, result == nullptr ? 0u : result->he_clearance_count);

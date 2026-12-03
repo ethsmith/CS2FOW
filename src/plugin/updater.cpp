@@ -8,8 +8,8 @@
 
 #include <tier0/dbg.h>
 #include <tier0/platform.h>
-#include <tier1/KeyValues.h>
-#include <tier1/utlbuffer.h>
+#include <tier0/keyvalues.h>
+#include <tier0/utlbuffer.h>
 
 #include <algorithm>
 #include <array>
@@ -53,10 +53,8 @@ constexpr const char *k_asset_platform = "windows-x86_64";
 constexpr const char *k_binary_extension = ".dll";
 constexpr const char *k_baker_name = "cs2fow_baker.exe";
 constexpr const char *k_vrf_folder = "win64";
-constexpr std::array<std::string_view, 5> k_vrf_files {
+constexpr std::array<std::string_view, 3> k_vrf_files {
 	"Source2Viewer-CLI.exe",
-	"TinyEXRNative.dll",
-	"blake3_dotnet.dll",
 	"libSkiaSharp.dll",
 	"spirv-cross.dll"
 };
@@ -66,11 +64,9 @@ constexpr const char *k_asset_platform = "linux-x86_64";
 constexpr const char *k_binary_extension = ".so";
 constexpr const char *k_baker_name = "cs2fow_baker";
 constexpr const char *k_vrf_folder = "linux64";
-constexpr std::array<std::string_view, 4> k_vrf_files {
+constexpr std::array<std::string_view, 2> k_vrf_files {
 	"Source2Viewer-CLI",
-	"libblake3_dotnet.so",
-	"libSkiaSharp.so",
-	"libspirv-cross.so"
+	"libSkiaSharp.so"
 };
 #endif
 
@@ -557,7 +553,6 @@ void updater_service::unload()
 		(void)staging_.get();
 	}
 	http_ = nullptr;
-	steam_context_.Clear();
 	next_check_ = {};
 	detected_fingerprint_ = {};
 	update_version_.clear();
@@ -619,9 +614,8 @@ void updater_service::on_game_frame()
 
 void updater_service::check_release()
 {
-	if (http_ == nullptr
-		&& (!steam_context_.Init()
-			|| (http_ = steam_context_.SteamHTTP()) == nullptr))
+	// Current Steamworks exposes the game server HTTP interface directly (no CSteamGameServerAPIContext).
+	if (http_ == nullptr && (http_ = SteamGameServerHTTP()) == nullptr)
 	{
 		if (!http_unavailable_warned_)
 		{

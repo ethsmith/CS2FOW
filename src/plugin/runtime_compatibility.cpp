@@ -3,7 +3,9 @@
 #include "bvh8.h"
 #include "visibility_sampling.h"
 
-#include <eiface.h>
+#include <engine2/isource2server.h>
+#include <engine2/ivengineserver2.h>
+#include <interfaces/interfaces.h>
 #include <schemasystem/schemasystem.h>
 
 #include <cstddef>
@@ -73,9 +75,9 @@ bool find_declared_field(SchemaClassInfoData_t *class_info, const char *name,
 	{
 		return false;
 	}
-	for (int i = 0; i < class_info->m_nFieldCount; ++i)
+	for (int i = 0; i < class_info->m_nNumFields; ++i)
 	{
-		if (std::strcmp(class_info->m_pFields[i].m_pszName, name) == 0)
+		if (std::strcmp(class_info->m_pFields[i].m_pName, name) == 0)
 		{
 			offset = class_info->m_pFields[i].m_nSingleInheritanceOffset;
 			return true;
@@ -268,7 +270,9 @@ bool runtime_compatibility::read_gamedata(const std::filesystem::path &path,
 		error = "gamedata does not contain this platform's required values";
 		return false;
 	}
-	if (recipient_slot_offset_ < sizeof(CCheckTransmitInfo)
+	// s2sdk declares CCheckTransmitInfo in full (m_nPlayerSlot and m_bFullUpdate included), so the private
+	// recipient slot only has to lie past the declared transmit bitsets and spawn-group list.
+	if (recipient_slot_offset_ < offsetof(CCheckTransmitInfo, m_VisInfo)
 		|| recipient_slot_offset_ > k_max_gamedata_offset
 		|| recipient_slot_offset_ % alignof(int) != 0
 		|| entity_system_offset_ < sizeof(void *)

@@ -15,12 +15,17 @@
 #include "visibility_worker.h"
 
 #include <ISmmPlugin.h>
-#include <eiface.h>
+#include <engine2/isource2server.h>
+#include <engine2/ivengineserver2.h>
+#include <interfaces/interfaces.h>
 #include <entity2/entitysystem.h>
-#include <filesystem.h>
-#include <iserver.h>
+#include <gameentitysystem.h>
+#include <filesystem/ifilesystem.h>
+#include <engine2/inetworkserverservice.h>
+#include <engine2/inetworkgameserver.h>
 #include <igameevents.h>
-#include <tier1/convar.h>
+#include <tier0/convar.h>
+#include <tier0/icvar.h>
 
 #include <array>
 #include <chrono>
@@ -136,7 +141,7 @@ public:
 	void hook_game_frame(bool simulating, bool first_tick, bool last_tick);
 	void hook_check_transmit(CCheckTransmitInfo **infos, int count, CBitVec<MAX_EDICTS> &, CBitVec<MAX_EDICTS> &,
 		const Entity2Networkable_t **, const uint16 *, int);
-	int hook_load_events_from_file(const char *filename, bool search_all);
+	void hook_load_events_from_file(IGameEventManager2 *manager);
 	void FireGameEvent(IGameEvent *event) override;
 	void print_status() const;
 	void print_metrics() const;
@@ -192,6 +197,7 @@ private:
 	bool capture_smokes(const std::array<CEntityInstance *, k_max_smoke_volumes> &entities, size_t count,
 		bool overflow, float game_time, visibility_snapshot &value);
 	bool teammates_are_enemies() const;
+	bool smoke_occlusion_ready() const;
 
 	ISmmAPI *api_ {};
 	IServerGameDLL *server_ {};
@@ -204,9 +210,29 @@ private:
 	game_resource_service *game_resource_ {};
 	runtime_compatibility compatibility_;
 	updater_service updater_;
-	int game_frame_hook_id_ {};
-	int check_transmit_hook_id_ {};
-	int game_event_load_hook_id_ {};
+	// Metamod 2.0.0-dev+1494 and later detour through KHook instead of SourceHook. Each adapter forwards to the
+	// hook_* method above and leaves the original call untouched (all three are POST hooks).
+	KHook::Return<void> khook_game_frame(IServerGameDLL *, bool simulating, bool first_tick, bool last_tick);
+	KHook::Return<void> khook_check_transmit(ISource2GameEntities *, CCheckTransmitInfo **infos, int count,
+		CBitVec<MAX_EDICTS> &unionTransmitEdicts, CBitVec<MAX_EDICTS> &, const Entity2Networkable_t **networkables,
+		const uint16 *indices, int index_count);
+	KHook::Return<int> khook_load_events_from_file(IGameEventManager2 *manager, const char *filename, bool search_all);
+	struct khooks
+	{
+		explicit khooks(plugin *owner);
+		KHook::Virtual<IServerGameDLL, void, bool, bool, bool> game_frame;
+		KHook::Virtual<ISource2GameEntities, void, CCheckTransmitInfo **, int, CBitVec<MAX_EDICTS> &,
+			CBitVec<MAX_EDICTS> &, const Entity2Networkable_t **, const uint16 *, int> check_transmit;
+		KHook::Virtual<IGameEventManager2, int, const char *, bool> game_event_load;
+	};
+	// Created in Load and destroyed in Unload. A KHook::Virtual destructor calls back into Metamod's KHook, so these
+	// must never be static members: CS2 exits without unloading plugins, after Metamod's KHook is already gone.
+	khooks *hooks_ {};
+	bool game_frame_hooked_ {};
+	bool check_transmit_hooked_ {};
+	// LoadEventsFromFile is hooked on the manager's vtable (all instances), through this stand-in object.
+	void *game_event_vtable_object_ {};
+	bool game_event_load_hooked_ {};
 	std::string map_;
 	std::string pending_map_;
 	std::string disabled_reason_ {"no map loaded"};
